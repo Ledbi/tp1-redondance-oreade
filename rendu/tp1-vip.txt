@@ -1,0 +1,30 @@
+TP1 — Mission 2 : adresse de publication flottante (VIP 192.168.56.100)
+Relevés du 14/12/2026, après démarrage de keepalived sur n2 (BACKUP, prio 100) puis n1 (MASTER, prio 150).
+
+=== n1 : ip -4 addr show enp0s8 ===
+3: enp0s8: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP group default qlen 1000
+    inet 192.168.56.11/24 brd 192.168.56.255 scope global noprefixroute enp0s8
+       valid_lft forever preferred_lft forever
+    inet 192.168.56.100/24 scope global secondary enp0s8
+       valid_lft forever preferred_lft forever
+
+=== n2 : ip -4 addr show enp0s8 ===
+3: enp0s8: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP group default qlen 1000
+    inet 192.168.56.12/24 brd 192.168.56.255 scope global noprefixroute enp0s8
+       valid_lft forever preferred_lft forever
+
+=> La VIP 192.168.56.100 n'apparaît que sur n1.
+
+=== n1 : journalctl -u keepalived (extrait) ===
+Dec 14 12:07:15 n1 Keepalived_vrrp[2351]: (VI_OREADE) Entering BACKUP STATE (init)
+Dec 14 12:07:15 n1 Keepalived_vrrp[2351]: VRRP_Script(chk_oreade) succeeded
+Dec 14 12:07:15 n1 Keepalived_vrrp[2351]: (VI_OREADE) received lower priority (100) advert from 192.168.56.12 - discarding
+Dec 14 12:07:18 n1 Keepalived_vrrp[2351]: (VI_OREADE) Entering MASTER STATE
+
+=== sonde locale (sur n1 et n2) ===
+# /usr/local/bin/chk_oreade.sh; echo "code=$?"
+code=0
+
+=== adm : curl sur la VIP ===
+$ curl -s http://192.168.56.100/ | grep -o 'Servi par.*'
+Servi par : <strong>n1</strong></p>

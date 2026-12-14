@@ -1,0 +1,33 @@
+TP1 — Mission 1 : dupliquer le service sur deux serveurs
+Commandes lancées depuis adm (192.168.56.10), le 14/12/2026.
+
+$ curl -s http://n1/ | grep -o 'Servi par.*'
+Servi par : <strong>n1</strong></p>
+
+$ curl -s http://n2/ | grep -o 'Servi par.*'
+Servi par : <strong>n2</strong></p>
+
+$ curl -sD- -o /dev/null http://n1/health
+HTTP/1.1 200 OK
+Server: nginx/1.22.1
+Date: Mon, 14 Dec 2026 11:05:36 GMT
+Content-Type: text/plain
+Content-Length: 3
+Connection: keep-alive
+X-Served-By: n1
+
+(contrôle complémentaire)
+$ curl -sD- -o /dev/null http://n2/health
+HTTP/1.1 200 OK
+Server: nginx/1.22.1
+Date: Mon, 14 Dec 2026 11:05:36 GMT
+Content-Type: text/plain
+Content-Length: 3
+Connection: keep-alive
+X-Served-By: n2
+
+Question : un client configuré sur n1 est-il protégé par l'existence de n2 ?
+Réponse : Non. Le client publie et utilise l'adresse de n1 (192.168.56.11) : si n1 tombe,
+ses requêtes partent toujours vers cette adresse morte, car rien ne fait passer l'adresse de
+publication vers n2. Deux serveurs identiques sans adresse de service commune ne donnent
+aucune redondance vue du client.
