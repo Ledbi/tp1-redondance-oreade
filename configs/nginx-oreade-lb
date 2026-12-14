@@ -1,0 +1,12 @@
+upstream oreade_back {
+    server 192.168.56.11:80 max_fails=2 fail_timeout=5s;
+    server 192.168.56.12:80 max_fails=2 fail_timeout=5s;
+}
+server {
+    listen 8080;
+    location / {
+        proxy_pass http://oreade_back;
+        proxy_set_header Host $host;
+        proxy_next_upstream error timeout http_502 http_503;
+    }
+}

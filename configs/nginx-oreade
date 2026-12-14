@@ -1,0 +1,16 @@
+server {
+    listen 80 default_server;
+    server_name _;
+    root /var/www/oreade;
+    index index.html;
+    add_header X-Served-By $hostname always;
+
+    location /health {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+    location /uploads/ {
+        autoindex on;
+    }
+}
